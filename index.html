@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Library html2canvas untuk Download E-Pass menjadi JPG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   
   <script>
     tailwind.config = {
@@ -510,9 +512,9 @@
             <h3 class="font-serif font-bold text-2xl sm:text-3xl text-royal-deep">E-Pass Tamu Undangan</h3>
             <p class="text-xs sm:text-sm text-slate-600 mt-1">Tunjukkan E-Pass digital ini kepada Panitia Penerima Tamu di pintu masuk Hall Utama UNIDA Ponorogo.</p>
           </div>
-
-          <!-- Visual Kartu E-Pass VIP -->
-          <div class="max-w-xl mx-auto rounded-3xl overflow-hidden shadow-xl border-2 border-royal-lilac bg-gradient-to-br from-royal-deep via-royal-dark to-purple-950 text-white">
+          
+         <!-- Visual Kartu E-Pass VIP -->
+          <div id="epass-card" class="max-w-xl mx-auto rounded-3xl overflow-hidden shadow-xl border-2 border-royal-lilac bg-gradient-to-br from-royal-deep via-royal-dark to-purple-950 text-white">
             <!-- Top Header Pass dengan Emblem Logo Al-Faraby -->
             <div class="bg-gradient-to-r from-royal-primary via-royal-vivid to-purple-600 px-6 py-3.5 flex items-center justify-between text-white">
               <div class="flex items-center gap-2.5">
@@ -590,8 +592,14 @@
 
           <!-- Tombol Aksi E-Pass -->
           <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-xl mx-auto mt-3">
+            <!-- TAMBAHKAN TOMBOL INI -->
+            <button type="button" onclick="downloadEPassJPG()" id="btn-download-jpg" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-royal-vivid to-royal-primary hover:from-purple-500 hover:to-purple-600 text-white font-heading font-bold text-sm px-5 py-3.5 rounded-xl shadow-md border border-royal-lilac/40 transition-all">
+              <i class="fa-solid fa-download text-royal-goldBright"></i>
+              <span>Download E-Pass (JPG)</span>
+            </button>
+            
             <button type="button" onclick="copyEPass()" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-royal-lavender hover:bg-royal-soft text-royal-deep font-heading font-bold text-sm px-5 py-3.5 rounded-xl border border-royal-lilac/60 transition-all">
-              <i class="fa-regular fa-copy"></i>
+            <i class="fa-regular fa-copy"></i>
               <span>Salin Detail E-Pass</span>
             </button>
           </div>
@@ -976,6 +984,41 @@ Denah Duduk  : ${seatingArea}`;
         console.error(e);
       }
       document.body.removeChild(temp);
+    }
+
+    // TAMBAHKAN FUNGSI INI DI BAWAHNYA:
+    async function downloadEPassJPG() {
+      const cardElement = document.getElementById('epass-card');
+      const btnDownload = document.getElementById('btn-download-jpg');
+      const passCode = document.getElementById('pass-code').textContent.trim();
+      const guestName = document.getElementById('pass-name').textContent.trim().replace(/[^a-zA-Z0-9]/g, '_');
+
+      const originalText = btnDownload.innerHTML;
+      btnDownload.disabled = true;
+      btnDownload.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses Gambar...</span>';
+
+      try {
+        const canvas = await html2canvas(cardElement, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#2E1065'
+        });
+
+        const jpgDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+
+        const downloadLink = document.createElement('a');
+        downloadLink.href = jpgDataUrl;
+        downloadLink.download = `E-Pass_${passCode}_${guestName}.jpg`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      } catch (error) {
+        console.error('Gagal mengunduh E-Pass:', error);
+        alert('Gagal mengunduh gambar. Silakan screenshot kartu E-Pass Anda secara manual.');
+      } finally {
+        btnDownload.disabled = false;
+        btnDownload.innerHTML = originalText;
+      }
     }
 
   </script>
