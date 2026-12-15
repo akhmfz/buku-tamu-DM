@@ -1,0 +1,11 @@
+{
+  "name": "buku-tamu-dm",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i ./assets/tailwind.src.css -o ./assets/tailwind.css --minify",
+    "css:watch": "tailwindcss -i ./assets/tailwind.src.css -o ./assets/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
