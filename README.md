@@ -44,7 +44,7 @@ Workflow `Check compiled CSS` di GitHub Actions akan gagal kalau `assets/tailwin
 
 Data disimpan di Google Spreadsheet baru pada tab `BukuTamu`. Frontend mengirim RSVP, lalu meminta status baris berdasarkan `requestId`. **E-Pass baru ditampilkan setelah baris yang tersimpan berhasil dibaca kembali.** Kode E-Pass dan area duduk ditentukan server; kode kartu harus sama dengan kolom `passCode`.
 
-Buat spreadsheet baru, ubah nama tab pertama menjadi `BukuTamu`, lalu buka **Extensions → Apps Script** dari spreadsheet tersebut dan ganti isi `Code.gs` dengan `apps-script/Code.gs`. Header A:J akan dibuat otomatis pada RSVP pertama. Deploy sebagai Web App, lalu ganti URL `/exec` di `index.html` dengan URL deployment yang baru.
+Buat spreadsheet baru, ubah nama tab pertama menjadi `BukuTamu`, lalu buka **Extensions → Apps Script** dari spreadsheet tersebut dan ganti isi `Code.gs` dengan `apps-script/Code.gs`. Di editor Apps Script, pilih dan jalankan `setupBukuTamu()` sekali. Fungsi ini membuat header bila sheet masih kosong, membekukan header, memasang filter, memberi warna status, mengatur lebar kolom, dan menyembunyikan kolom teknis `requestId`; tidak menghapus baris RSVP. Header A:J juga dibuat otomatis pada RSVP pertama bila fungsi setup belum dijalankan. Deploy sebagai Web App, lalu ganti URL `/exec` di `index.html` dengan URL deployment yang baru.
 
 Frontend memakai POST `no-cors` karena Apps Script tidak memberi kontrol header CORS yang dibutuhkan fetch biasa. Untuk memastikan simpanan, frontend membaca hasil lewat JSONP `doGet` menggunakan UUID acak sebagai token sementara. Respons hanya bisa dicari dengan token tersebut; jangan membagikan token atau URL readback.
 

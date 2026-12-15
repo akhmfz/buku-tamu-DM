@@ -5,10 +5,11 @@
  * 1. Buat Google Spreadsheet baru dan rename tab pertama menjadi "BukuTamu".
  * 2. Dari spreadsheet itu buka Extensions > Apps Script, lalu ganti isi Code.gs ini.
  *    Header A:J dibuat otomatis pada RSVP pertama.
- * 3. Deploy > New deployment > Web app.
+ * 3. Jalankan setupBukuTamu() sekali untuk merapikan sheet dan memberi izin.
+ * 4. Deploy > New deployment > Web app.
  *    Execute as: Me. Who has access: Anyone.
- * 4. Salin URL /exec ke const GOOGLE_SHEETS_WEB_APP_URL di index.html.
- * 5. Frontend mengirim POST no-cors lalu memverifikasi hasil
+ * 5. Salin URL /exec ke const GOOGLE_SHEETS_WEB_APP_URL di index.html.
+ * 6. Frontend mengirim POST no-cors lalu memverifikasi hasil
  *    lewat JSONP doGet menggunakan requestId sebelum menampilkan E-Pass.
  *
  * CATATAN
@@ -103,6 +104,7 @@ function doPost(event) {
     }
     const schemaError = ensureSchema(sheet);
     if (schemaError) return respond({ ok: false, error: schemaError });
+    ensureSheetFormatting(sheet);
 
     const problems = [];
     for (const key of Object.keys(LIMITS)) {
@@ -198,6 +200,82 @@ function ensureSchema(sheet) {
   }
   if (!requestHeader) sheet.getRange(1, 10).setValue('requestId');
   return null;
+}
+
+function setupBukuTamu() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
+  if (!sheet) throw new Error(`Tab "${SHEET_NAME}" tidak ditemukan.`);
+  const schemaError = ensureSchema(sheet);
+  if (schemaError) throw new Error(schemaError);
+  formatBukuTamuSheet(sheet);
+  PropertiesService.getScriptProperties().setProperty(`sheet-format-v1-${sheet.getSheetId()}`, 'done');
+}
+
+function ensureSheetFormatting(sheet) {
+  const key = `sheet-format-v1-${sheet.getSheetId()}`;
+  const properties = PropertiesService.getScriptProperties();
+  if (properties.getProperty(key) === 'done') return;
+  formatBukuTamuSheet(sheet);
+  properties.setProperty(key, 'done');
+}
+
+function formatBukuTamuSheet(sheet) {
+  sheet.getParent().setSpreadsheetTimeZone('Asia/Jakarta');
+  const header = sheet.getRange(1, 1, 1, HEADERS.length);
+  header
+    .setBackground('#17153A')
+    .setFontColor('#F6F5FF')
+    .setFontFamily('Arial')
+    .setFontSize(10)
+    .setFontWeight('bold')
+    .setVerticalAlignment('middle')
+    .setWrap(true);
+  sheet.setFrozenRows(1);
+  sheet.setRowHeight(1, 42);
+  sheet.setTabColor('#5B3FD9');
+  sheet.setZoom(90);
+
+  const widths = [165, 165, 220, 250, 245, 150, 210, 270, 220, 260];
+  widths.forEach((width, index) => sheet.setColumnWidth(index + 1, width));
+
+  const bodyRows = Math.max(sheet.getMaxRows() - 1, 1);
+  const body = sheet.getRange(2, 1, bodyRows, HEADERS.length);
+  body.setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle');
+  sheet.getRange(2, 1, bodyRows, 1).setNumberFormat('dd mmm yyyy, hh:mm');
+  sheet.getRange(2, 2, bodyRows, 1).setNumberFormat('@');
+  sheet.getRange(2, 6, bodyRows, 1).setNumberFormat('@');
+  sheet.getRange(2, 10, bodyRows, 1).setNumberFormat('@');
+  [4, 5, 7, 8, 9].forEach(column => sheet.getRange(2, column, bodyRows, 1).setWrap(true));
+
+  if (sheet.getBandings().length === 0) {
+    const banding = sheet.getRange(1, 1, sheet.getMaxRows(), HEADERS.length)
+      .applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY);
+    banding
+      .setHeaderRowColor('#17153A')
+      .setFirstRowColor('#FFFFFF')
+      .setSecondRowColor('#F4F2FA');
+  }
+  if (!sheet.getFilter()) {
+    sheet.getRange(1, 1, sheet.getMaxRows(), HEADERS.length).createFilter();
+  }
+  if (sheet.getConditionalFormatRules().length === 0) {
+    const statusRange = sheet.getRange(2, 7, bodyRows, 1);
+    const rules = [
+      ['=$G2="Hadir di Lokasi"', '#E9F3EF', '#245746'],
+      ['=$G2="Hadir (Perwakilan / Delegasi)"', '#EEF0FB', '#353D76'],
+      ['=$G2="Berhalangan Hadir (Kirim Doa)"', '#F3EEF8', '#57416C'],
+    ].map(([formula, background, foreground]) =>
+      SpreadsheetApp.newConditionalFormatRule()
+        .whenFormulaSatisfied(formula)
+        .setBackground(background)
+        .setFontColor(foreground)
+        .setRanges([statusRange])
+        .build()
+    );
+    sheet.setConditionalFormatRules(rules);
+  }
+  sheet.getRange(1, 10).setNote('Kolom sistem untuk konfirmasi RSVP. Jangan bagikan token requestId.');
+  sheet.hideColumns(10);
 }
 
 function findByWhatsapp(sheet, whatsapp) {
