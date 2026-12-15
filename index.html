@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buku Tamu & RSVP · Dies Maulidiyah Racana Al-Faraby 04091 UNIDA Ponorogo</title>
   <meta name="description" content="Buku tamu digital dan RSVP Dies Maulidiyah Racana Al-Faraby 04091 UNIDA Gontor. Sabtu, 9 Januari 2027 di Balai Desa Purwosari, Ponorogo.">
-  <meta name="theme-color" content="#161719">
+  <meta name="theme-color" content="#0F0E1F">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Buku Tamu & RSVP Dies Maulidiyah Racana Al-Faraby 04091">
   <meta property="og:description" content="Konfirmasi kehadiran dan dapatkan E-Pass digital. Sabtu, 9 Januari 2027, Balai Desa Purwosari, Ponorogo.">
@@ -14,7 +14,7 @@
   <meta property="og:image:alt" content="Keluarga besar Racana Al-Faraby berfoto bersama di dalam ruangan">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://kakfafan24-gif.github.io/buku_tamu_rsvp_dies_maulidiyah_racana_alfaraby_UNIDA/assets/foto-kegiatan-11.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23161719'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23C9A227' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230F0E1F'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23A78BFA' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/tailwind.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,14 +22,19 @@
   <style>
     :root {
       --section-pad: clamp(64px, 9vw, 110px);
-      --ink: #161719;
-      --raisin: #202128;
-      --silver: #8B8E99;
-      --gold: #C9A227;
+      /* Satu sumber palet: dipakai Tailwind lewat tailwind.config.js. */
+      --c-bg: 15 14 31;        /* #0F0E1F */
+      --c-surface: 23 21 58;   /* #17153A */
+      --c-muted: 169 167 201;  /* #A9A7C9 */
+      --c-card: 246 245 255;   /* #F6F5FF */
+      --c-accent: 167 139 250; /* #A78BFA */
+      --c-primary: 91 63 217;  /* #5B3FD9 */
+      --c-blue: 96 165 250;    /* #60A5FA */
+      --ink: #17153A;
     }
 
-    html, body { background: var(--ink); }
-    body { color: #fff; }
+    html { background: #0F0E1F; }
+    body { color: #F4F3FF; }
     section[id], article[id] { scroll-margin-top: 6rem; }
     ::selection { background: #fff; color: var(--ink); }
     :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
@@ -53,14 +58,14 @@
     .field {
       width: 100%;
       border: 0;
-      border-bottom: 1px solid rgb(22 23 25 / 0.18);
+      border-bottom: 1px solid rgb(23 21 58 / 0.2);
       background: transparent;
       padding: 0.8rem 0;
       font-size: 16px;
       color: var(--ink);
       transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     }
-    .field::placeholder { color: rgb(22 23 25 / 0.35); }
+    .field::placeholder { color: rgb(23 21 58 / 0.4); }
     .field:focus { outline: none; border-color: var(--ink); box-shadow: 0 1px 0 0 var(--ink); }
     .field.is-invalid { border-color: #BE123C; background: rgb(254 226 226 / 0.4); }
 
@@ -100,7 +105,7 @@
         <a href="#kategori" class="inline-block py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-silver transition-colors hover:text-white">Tamu</a>
         <a href="#rundown" class="inline-block py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-silver transition-colors hover:text-white">Acara</a>
         <a href="#galeri" class="inline-block py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-silver transition-colors hover:text-white">Galeri</a>
-        <a href="#buku-tamu" class="rounded-full bg-white px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-silver hover:text-ink">Buku Tamu</a>
+        <a href="#buku-tamu" class="rounded-full bg-accent px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-gold hover:text-ink">Buku Tamu</a>
       </nav>
 
       <button id="mobile-menu-btn" type="button" aria-label="Buka Menu" aria-expanded="false" aria-controls="mobile-menu" class="rounded-full border border-white/15 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white md:hidden">
@@ -145,7 +150,7 @@
             </p>
 
             <div class="mt-10 flex flex-wrap items-center gap-5">
-              <a href="#buku-tamu" class="inline-flex items-center gap-3 rounded-full bg-white px-8 py-4 text-[11px] font-bold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-silver">Isi Buku Tamu <span aria-hidden="true">→</span></a>
+              <a href="#buku-tamu" class="inline-flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-gold hover:text-ink">Isi Buku Tamu <span aria-hidden="true">→</span></a>
               <a href="#rundown" class="inline-flex items-center py-3.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white underline decoration-white/30 underline-offset-4 transition-colors hover:text-silver">Susunan Acara</a>
             </div>
           </div>
@@ -161,19 +166,19 @@
         <div class="mt-16 grid grid-cols-2 gap-6 border-t border-white/10 pt-8 sm:grid-cols-4">
           <p id="countdown-status" class="col-span-2 text-[11px] font-bold uppercase tracking-[0.18em] text-silver sm:col-span-4">Menuju acara</p>
           <div>
-            <span id="cd-days" class="block font-display text-4xl font-extrabold tabular-nums sm:text-5xl">00</span>
+            <span id="cd-days" class="block font-display text-4xl font-extrabold tabular-nums text-azure sm:text-5xl">00</span>
             <span class="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.2em] text-silver">Hari</span>
           </div>
           <div>
-            <span id="cd-hours" class="block font-display text-4xl font-extrabold tabular-nums sm:text-5xl">00</span>
+            <span id="cd-hours" class="block font-display text-4xl font-extrabold tabular-nums text-azure sm:text-5xl">00</span>
             <span class="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.2em] text-silver">Jam</span>
           </div>
           <div>
-            <span id="cd-minutes" class="block font-display text-4xl font-extrabold tabular-nums sm:text-5xl">00</span>
+            <span id="cd-minutes" class="block font-display text-4xl font-extrabold tabular-nums text-azure sm:text-5xl">00</span>
             <span class="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.2em] text-silver">Menit</span>
           </div>
           <div>
-            <span id="cd-seconds" class="block font-display text-4xl font-extrabold tabular-nums sm:text-5xl">00</span>
+            <span id="cd-seconds" class="block font-display text-4xl font-extrabold tabular-nums text-azure sm:text-5xl">00</span>
             <span class="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.2em] text-silver">Detik</span>
           </div>
         </div>
@@ -340,14 +345,14 @@
               <p id="form-error" class="hidden text-[12px] font-semibold text-rose-700" role="alert"></p>
 
               <div class="pt-1">
-                <button type="submit" class="flex w-full items-center justify-center gap-3 rounded-full bg-ink px-8 py-4 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-raisin">
+                <button type="submit" class="flex w-full items-center justify-center gap-3 rounded-full bg-accent px-8 py-4 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-gold hover:text-ink">
                   Simpan & Dapatkan E-Pass <span aria-hidden="true">→</span>
                 </button>
               </div>
             </form>
 
             <div id="epass-result" class="hidden" aria-live="polite">
-              <div id="epass-card" class="border border-white/10 bg-ink p-5 text-white sm:p-6">
+              <div id="epass-card" class="border border-white/10 bg-raisin p-5 text-white sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-5">
                   <div>
                     <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-silver">E-Pass Tamu Undangan</p>
@@ -383,7 +388,7 @@
               </p>
 
               <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-                <button type="button" onclick="downloadEPassJPG()" id="btn-download-jpg" class="flex-1 rounded-full bg-ink px-6 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-raisin">Unduh E-Pass (JPG)</button>
+                <button type="button" onclick="downloadEPassJPG()" id="btn-download-jpg" class="flex-1 rounded-full bg-accent px-6 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-gold hover:text-ink">Unduh E-Pass (JPG)</button>
                 <button type="button" onclick="copyEPass()" class="flex-1 rounded-full border border-ink/20 px-6 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-white">Salin detail</button>
               </div>
 
@@ -442,15 +447,15 @@
     <!-- ================== LOKASI & NARAHUBUNG ================== -->
     <section class="section border-t border-white/10">
       <div class="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-4 px-4 sm:px-6 lg:grid-cols-2">
-        <article class="border border-white/10 bg-white/5 p-8 sm:p-10">
+        <article class="border border-white/10 bg-raisin p-8 sm:p-10">
           <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-silver">Lokasi & Dresscode</p>
           <h2 class="mt-3 font-display text-2xl font-extrabold uppercase tracking-[-0.01em] sm:text-3xl">Balai Desa Purwosari</h2>
           <p class="mt-3 text-[14px] leading-relaxed text-silver">Kec. Babadan, Kab. Ponorogo, Jawa Timur.</p>
           <p class="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-white">Seragam Pramuka / Batik · 19.30 WIB</p>
-          <a href="https://maps.app.goo.gl/dwrnPK9XNrLvpC1QA?g_st=aw" target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex items-center gap-3 rounded-full border border-white/20 px-6 py-3.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-white hover:text-ink">Buka peta <span aria-hidden="true">→</span></a>
+          <a href="https://maps.app.goo.gl/dwrnPK9XNrLvpC1QA?g_st=aw" target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex items-center gap-3 rounded-full border border-white/20 px-6 py-3.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-gold hover:text-ink">Buka peta <span aria-hidden="true">→</span></a>
         </article>
 
-        <article class="border border-white/10 bg-white/5 p-8 sm:p-10">
+        <article class="border border-white/10 bg-raisin p-8 sm:p-10">
           <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-silver">Narahubung</p>
           <h2 class="mt-3 font-display text-2xl font-extrabold uppercase tracking-[-0.01em] sm:text-3xl">Liaison Officer</h2>
           <div class="mt-6 divide-y divide-white/10 border-t border-white/10">
@@ -459,14 +464,14 @@
                 <span class="block font-display text-base font-bold uppercase tracking-[0.02em]">Kak Rifal Maulana</span>
                 <span class="mt-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-silver">Purna Racana & Pembina</span>
               </div>
-              <a href="https://wa.me/6282129849613" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/20 px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-ink">WhatsApp →</a>
+              <a href="https://wa.me/6282129849613" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/20 px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-gold hover:text-ink">WhatsApp →</a>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-4 py-4">
               <div>
                 <span class="block font-display text-base font-bold uppercase tracking-[0.02em]">Kak Dzulfikar</span>
                 <span class="mt-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-silver">Delegasi Racana & Kwartir</span>
               </div>
-              <a href="https://wa.me/628139995214" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/20 px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white hover:text-ink">WhatsApp →</a>
+              <a href="https://wa.me/628139995214" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/20 px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-gold hover:text-ink">WhatsApp →</a>
             </div>
           </div>
         </article>
@@ -486,8 +491,8 @@
         </p>
       </div>
       <div class="flex gap-2">
-        <a href="https://maps.app.goo.gl/dwrnPK9XNrLvpC1QA?g_st=aw" target="_blank" rel="noopener noreferrer" aria-label="Lokasi di Google Maps" class="grid size-11 place-items-center rounded-full border border-white/15 text-[10px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-white hover:text-ink">Peta</a>
-        <a href="https://wa.me/6282129849613" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Liaison Officer" class="grid size-11 place-items-center rounded-full border border-white/15 text-[10px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-white hover:text-ink">WA</a>
+        <a href="https://maps.app.goo.gl/dwrnPK9XNrLvpC1QA?g_st=aw" target="_blank" rel="noopener noreferrer" aria-label="Lokasi di Google Maps" class="grid size-11 place-items-center rounded-full border border-white/15 text-[10px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-gold hover:text-ink">Peta</a>
+        <a href="https://wa.me/6282129849613" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Liaison Officer" class="grid size-11 place-items-center rounded-full border border-white/15 text-[10px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-gold hover:text-ink">WA</a>
       </div>
     </div>
   </footer>
@@ -797,7 +802,7 @@ Denah Duduk  : ${seatingArea}`;
         const canvas = await html2canvas(cardElement, {
           scale: 2,
           useCORS: true,
-          backgroundColor: '#161719'
+          backgroundColor: '#17153A'
         });
 
         const jpgDataUrl = canvas.toDataURL('image/jpeg', 0.95);
