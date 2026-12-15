@@ -42,9 +42,9 @@ Workflow `Check compiled CSS` di GitHub Actions akan gagal kalau `assets/tailwin
 
 ## Form, E-Pass, dan penyimpanan data
 
-Data tetap disimpan di spreadsheet/tab `BukuTamu` yang dipakai endpoint Apps Script saat ini. Frontend mengirim RSVP, lalu meminta status baris berdasarkan `requestId`. **E-Pass baru ditampilkan setelah baris yang tersimpan berhasil dibaca kembali.** Kode E-Pass dan area duduk ditentukan server; kode kartu harus sama dengan kolom `passCode`.
+Data disimpan di Google Spreadsheet baru pada tab `BukuTamu`. Frontend mengirim RSVP, lalu meminta status baris berdasarkan `requestId`. **E-Pass baru ditampilkan setelah baris yang tersimpan berhasil dibaca kembali.** Kode E-Pass dan area duduk ditentukan server; kode kartu harus sama dengan kolom `passCode`.
 
-Apps Script versi yang cocok ada di `apps-script/Code.gs`. Setelah mengganti script, deploy sebagai **versi baru** pada Web App yang terhubung ke spreadsheet yang sama; pastikan URL `/exec` di `index.html` tetap endpoint yang sama. Untuk sheet lama, pertahankan data A–I dan tambahkan `requestId` sebagai header kolom J. Jangan hapus atau mengurutkan kolom A–I.
+Buat spreadsheet baru, ubah nama tab pertama menjadi `BukuTamu`, lalu buka **Extensions → Apps Script** dari spreadsheet tersebut dan ganti isi `Code.gs` dengan `apps-script/Code.gs`. Header A:J akan dibuat otomatis pada RSVP pertama. Deploy sebagai Web App, lalu ganti URL `/exec` di `index.html` dengan URL deployment yang baru.
 
 Frontend memakai POST `no-cors` karena Apps Script tidak memberi kontrol header CORS yang dibutuhkan fetch biasa. Untuk memastikan simpanan, frontend membaca hasil lewat JSONP `doGet` menggunakan UUID acak sebagai token sementara. Respons hanya bisa dicari dengan token tersebut; jangan membagikan token atau URL readback.
 

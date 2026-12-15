@@ -1,16 +1,14 @@
 /**
  * Buku Tamu Dies Maulidiyah - Google Apps Script web app.
  *
- * CARA PASANG
- * 1. Buka spreadsheet buku tamu > Extensions > Apps Script.
- * 2. Ganti isi Code.gs dengan file ini, lalu buat tab bernama "BukuTamu".
- * 3. Baris pertama tab tersebut harus berisi header:
- *    timestamp | passCode | nama | asal | kategori | whatsapp | status | areaDuduk | sumber | requestId
- *    Untuk sheet lama, tambahkan kolom J bernama requestId; data lama jangan dihapus.
- * 4. Deploy > New deployment > Web app.
+ * CARA PASANG DI SPREADSHEET BARU
+ * 1. Buat Google Spreadsheet baru dan rename tab pertama menjadi "BukuTamu".
+ * 2. Dari spreadsheet itu buka Extensions > Apps Script, lalu ganti isi Code.gs ini.
+ *    Header A:J dibuat otomatis pada RSVP pertama.
+ * 3. Deploy > New deployment > Web app.
  *    Execute as: Me. Who has access: Anyone.
- * 5. Salin URL /exec ke const GOOGLE_SHEETS_WEB_APP_URL di index.html.
- * 6. Deploy versi baru. Frontend mengirim POST no-cors lalu memverifikasi hasil
+ * 4. Salin URL /exec ke const GOOGLE_SHEETS_WEB_APP_URL di index.html.
+ * 5. Frontend mengirim POST no-cors lalu memverifikasi hasil
  *    lewat JSONP doGet menggunakan requestId sebelum menampilkan E-Pass.
  *
  * CATATAN
