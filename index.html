@@ -584,6 +584,48 @@
       formError.classList.remove('hidden');
     }
 
+    function readRegistration(requestId) {
+      return new Promise((resolve, reject) => {
+        const callback = `__rsvp_${crypto.randomUUID().replace(/-/g, '')}`;
+        const script = document.createElement('script');
+        const url = new URL(GOOGLE_SHEETS_WEB_APP_URL);
+        url.searchParams.set('callback', callback);
+        url.searchParams.set('requestId', requestId);
+        url.searchParams.set('_', String(Date.now()));
+
+        const cleanup = () => {
+          delete window[callback];
+          script.remove();
+          clearTimeout(timeout);
+        };
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Konfirmasi server melewati batas waktu.'));
+        }, 10000);
+
+        window[callback] = result => {
+          cleanup();
+          resolve(result);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Tidak bisa membaca konfirmasi server.'));
+        };
+        script.src = url.href;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function waitForSavedRegistration(requestId) {
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const result = await readRegistration(requestId);
+        if (result.ok && !result.pending && result.passCode) return result;
+        if (!result.pending) throw new Error(result.error || 'Server menolak data.');
+        await new Promise(resolve => setTimeout(resolve, 800));
+      }
+      throw new Error('Data belum ditemukan di spreadsheet.');
+    }
+
     ['guest-name', 'guest-origin', 'guest-category', 'guest-wa'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         const el = document.getElementById(id);
@@ -641,13 +683,11 @@
         seatingArea = 'Tidak ada penempatan area duduk (berhalangan hadir)';
       }
 
-      // Kode E-Pass: 6 digit acak agar tidak kembar antartamu.
       const isAbsent = statusVal.includes('Berhalangan');
-      const randomHex = Array.from(crypto.getRandomValues(new Uint8Array(3)), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-      const passCode = isAbsent ? '-' : `ALF-2027-${randomHex}`;
       const waRaw = document.getElementById('guest-wa').value.trim();
       const waDigits = waRaw.replace(/\D/g, '');
       const waVal = waDigits.startsWith('62') ? waDigits : waDigits.startsWith('0') ? `62${waDigits.slice(1)}` : waDigits.startsWith('8') ? `62${waDigits}` : waDigits;
+      const requestId = crypto.randomUUID();
 
       if (!GOOGLE_SHEETS_WEB_APP_URL.startsWith('https://script.google.com/macros/s/')) {
         showFormError('Koneksi Google Spreadsheet belum diatur. Panitia perlu memasang URL Web App Apps Script pada file website.');
@@ -660,7 +700,7 @@
       submitButton.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Menyimpan data...</span>';
 
       const attendanceData = {
-        passCode: passCode,
+        requestId,
         nama: nameVal,
         asal: originVal,
         kategori: categoryVal,
@@ -672,23 +712,30 @@
       };
 
       try {
-        // Apps Script menerima POST text/plain; mode no-cors menghindari blokir CORS browser.
-        // Browser tidak dapat membaca balasan server dalam mode no-cors.
+        // Apps Script POST bersifat opaque; verifikasi row lewat JSONP sebelum mengonfirmasi.
         await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(attendanceData)
         });
+        const saved = await waitForSavedRegistration(requestId);
+        attendanceData.passCode = saved.passCode;
+        attendanceData.nama = saved.nama;
+        attendanceData.asal = saved.asal;
+        attendanceData.kategori = saved.kategori;
+        attendanceData.whatsapp = saved.whatsapp;
+        attendanceData.status = saved.status;
+        attendanceData.areaDuduk = saved.areaDuduk;
       } catch (error) {
         submitButton.disabled = false;
         submitButton.innerHTML = originalButtonHTML;
-        showFormError('Pengiriman data gagal. Periksa koneksi internet, lalu coba kembali. E-Pass belum dibuat.');
+        showFormError('Penyimpanan belum dapat dikonfirmasi. Coba lagi dengan nomor WhatsApp yang sama; jika data sudah tersimpan, E-Pass lama akan dimuat kembali. Jika masih gagal, hubungi panitia.');
         console.error('Gagal mengirim data ke Google Spreadsheet:', error);
         return;
       }
 
-      if (isAbsent) {
+      if (attendanceData.status.includes('Berhalangan')) {
         submitButton.disabled = false;
         submitButton.innerHTML = originalButtonHTML;
         guestForm.classList.add('hidden');
@@ -699,22 +746,22 @@
         return;
       }
 
-      document.getElementById('pass-code').textContent = passCode;
-      document.getElementById('pass-name').textContent = nameVal;
-      document.getElementById('pass-origin').textContent = originVal;
-      document.getElementById('pass-category').textContent = categoryVal;
-      document.getElementById('pass-status').textContent = statusVal;
-      document.getElementById('pass-seating-area').textContent = seatingArea;
+      document.getElementById('pass-code').textContent = attendanceData.passCode;
+      document.getElementById('pass-name').textContent = attendanceData.nama;
+      document.getElementById('pass-origin').textContent = attendanceData.asal;
+      document.getElementById('pass-category').textContent = attendanceData.kategori;
+      document.getElementById('pass-status').textContent = attendanceData.status;
+      document.getElementById('pass-seating-area').textContent = attendanceData.areaDuduk;
 
       latestEPassText =
 `E-PASS DIES MAULIDIYAH RACANA AL-FARABY 04091
 Kampus       : UNIDA Gontor, Ponorogo
-Kode Pass    : ${passCode}
-Nama         : ${nameVal}
-Asal         : ${originVal}
-Kategori     : ${categoryVal}
-Status       : ${statusVal}
-Denah Duduk  : ${seatingArea}`;
+Kode Pass    : ${attendanceData.passCode}
+Nama         : ${attendanceData.nama}
+Asal         : ${attendanceData.asal}
+Kategori     : ${attendanceData.kategori}
+Status       : ${attendanceData.status}
+Denah Duduk  : ${attendanceData.areaDuduk}`;
 
       submitButton.disabled = false;
       submitButton.innerHTML = originalButtonHTML;

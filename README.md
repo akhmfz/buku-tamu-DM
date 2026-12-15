@@ -40,14 +40,15 @@ npm run css
 
 Workflow `Check compiled CSS` di GitHub Actions akan gagal kalau `assets/tailwind.css` tidak sinkron dengan `index.html`.
 
-## Form dan penyimpanan data
+## Form, E-Pass, dan penyimpanan data
 
-Form mengirim data ke Google Apps Script, lalu script menulisnya ke Google Spreadsheet.
+Data tetap disimpan di spreadsheet/tab `BukuTamu` yang dipakai endpoint Apps Script saat ini. Frontend mengirim RSVP, lalu meminta status baris berdasarkan `requestId`. **E-Pass baru ditampilkan setelah baris yang tersimpan berhasil dibaca kembali.** Kode E-Pass dan area duduk ditentukan server; kode kartu harus sama dengan kolom `passCode`.
 
-- Endpoint ada di `const GOOGLE_SHEETS_WEB_APP_URL` di `index.html`.
-- Versi server yang aman (validasi, cek duplikat, escape formula) ada di `apps-script/Code.gs`, lengkap dengan petunjuk deploy di file itu.
-- Keterbatasan sekarang: browser mengirim dengan `no-cors`, jadi halaman tidak bisa memastikan data benar-benar tersimpan. E-Pass tetap dibuat dan tamu diminta menyimpannya.
-- Endpoint publik bisa disalahgunakan untuk spam. Batasi akses spreadsheet dan pantau baris masuk.
+Apps Script versi yang cocok ada di `apps-script/Code.gs`. Setelah mengganti script, deploy sebagai **versi baru** pada Web App yang terhubung ke spreadsheet yang sama; pastikan URL `/exec` di `index.html` tetap endpoint yang sama. Untuk sheet lama, pertahankan data A–I dan tambahkan `requestId` sebagai header kolom J. Jangan hapus atau mengurutkan kolom A–I.
+
+Frontend memakai POST `no-cors` karena Apps Script tidak memberi kontrol header CORS yang dibutuhkan fetch biasa. Untuk memastikan simpanan, frontend membaca hasil lewat JSONP `doGet` menggunakan UUID acak sebagai token sementara. Respons hanya bisa dicari dengan token tersebut; jangan membagikan token atau URL readback.
+
+Nomor WhatsApp jadi kunci deduplikasi: pengiriman ulang dengan nomor sama memakai pass lama dan mengembalikan data lama, bukan membuat RSVP baru. Jadi model saat ini **satu RSVP per nomor WhatsApp**, bukan satu nomor untuk satu rombongan. Periksa izin akses spreadsheet dan pantau spam karena endpoint Web App tetap publik.
 
 ## Deploy
 
